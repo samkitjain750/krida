@@ -1,0 +1,17 @@
+{
+  "name": "krida",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Krida \u2013 play Bingo and Mafia together online with friends and family.",
+  "scripts": {
+    "install:all": "npm --prefix server ci && npm --prefix client ci",
+    "build": "npm --prefix client run build && npm --prefix server run build",
+    "start": "npm --prefix server start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "e2e": "npm --prefix server run e2e"
+  }
+}

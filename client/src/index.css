@@ -1,0 +1,371 @@
+@import "tailwindcss";
+
+@import "tw-animate-css";
+@import "./fonts.css";
+
+/* A phone held sideways: wide but short. Used for the two-column player ticket layout. */
+@custom-variant phone-land (@media (orientation: landscape) and (max-height: 560px));
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.9rem;
+  --navy-950: #060f24;
+  --navy-900: #0b1b3a;
+  --navy-800: #10264f;
+  --navy-700: #163265;
+  --navy-600: #1f4283;
+  --gold-300: #f1dc9e;
+  --gold-400: #e6c877;
+  --gold-500: #c9a24a;
+  --gold-600: #a8832e;
+  --ivory: #faf7f0;
+  --sand: #f1ece1;
+  --jade: #2f8f7a;
+  --coral: #ff7a59;
+
+  --background: var(--navy-900);
+  --foreground: #ffffff;
+  --card: #ffffff;
+  --card-foreground: var(--navy-900);
+  --popover: #ffffff;
+  --popover-foreground: var(--navy-900);
+  --primary: var(--gold-500);
+  --primary-foreground: var(--navy-950);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--navy-900);
+  --muted: var(--sand);
+  --muted-foreground: #4b5563;
+  --accent: var(--gold-400);
+  --accent-foreground: var(--navy-950);
+  --destructive: #b42318;
+  --border: #e5dccb;
+  --input: #d8cdb6;
+  --ring: var(--gold-500);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka Variable", "Inter Variable", ui-rounded, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--navy-900);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-navy-600: var(--navy-600);
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
+  --color-ivory: var(--ivory);
+  --color-sand: var(--sand);
+  --color-jade: var(--jade);
+  --color-coral: var(--coral);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-ball-in: ball-in 700ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise: rise 500ms ease-out both;
+}
+
+@keyframes ball-in {
+  0% { transform: scale(0.4) rotate(-25deg); opacity: 0; filter: blur(6px); }
+  60% { transform: scale(1.06) rotate(3deg); opacity: 1; filter: blur(0); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 200, 119, 0.45), 0 20px 60px -20px rgba(0,0,0,.6); }
+  50% { box-shadow: 0 0 0 18px rgba(230, 200, 119, 0), 0 20px 60px -20px rgba(0,0,0,.6); }
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: .8 } 100% { transform: scale(1.5); opacity: 0 } }
+@keyframes npat-crown-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+@keyframes npat-score-pop {
+  0% { transform: scale(0.82); opacity: 0; }
+  70% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes npat-glow-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.08); }
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: rgba(201,162,74,.55) var(--navy-950);
+    /* Keep in-page anchors / focus from landing under sticky player headers on phones. */
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  }
+  body {
+    background-color: var(--navy-950);
+    overscroll-behavior-y: none;
+  }
+  /* Thin, themed scrollbars everywhere: no white default bars on the dark UI or in dialogs. */
+  * { scrollbar-width: thin; }
+  body *, .krida-scroll { scrollbar-color: rgba(201,162,74,.55) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  html::-webkit-scrollbar-track { background: var(--navy-950); }
+  ::-webkit-scrollbar-thumb { background-color: rgba(201,162,74,.55); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(230,200,119,.85); }
+  body {
+    @apply font-sans antialiased;
+    min-height: 100dvh;
+    color: var(--foreground);
+    background-color: var(--navy-950);
+  }
+  /* The page glow sits on its own fixed layer (composited once) instead of background-attachment:
+     fixed, which forces a full repaint on every scroll frame on phones. */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -20; pointer-events: none;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(201,162,74,.16), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(255,122,89,.10), transparent 60%),
+      linear-gradient(180deg, var(--navy-900), var(--navy-950));
+  }
+  button, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--gold-400); outline-offset: 2px; }
+  .font-display { font-family: var(--font-display); font-variant-numeric: lining-nums; }
+  .tabular { font-variant-numeric: lining-nums tabular-nums; }
+  .num { font-family: var(--font-sans); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #f6e6b4 0%, #e6c877 40%, #c9a24a 75%, #a8832e 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.gold-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--gold-500), transparent); }
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border: 1px solid rgba(230,200,119,.22);
+  backdrop-filter: blur(10px);
+}
+.dot-pattern {
+  background-image: radial-gradient(rgba(230,200,119,.10) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
+}
+.ball {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fbf3dc 28%, #ecd28d 62%, #b8902f 100%);
+  color: var(--navy-900);
+}
+.ball-navy {
+  background: radial-gradient(circle at 32% 28%, #3a5fa8 0%, #1f4283 35%, #10264f 75%, #060f24 100%);
+}
+/* Phones and touch devices: no live blur behind panels (the costliest effect on mid-range GPUs), lighter
+   shadows and no endless decorative loops. Panels use a slightly more opaque fill instead of blur. */
+@media (max-width: 767px), (pointer: coarse) {
+  .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(180deg, rgba(22,46,92,.92), rgba(14,32,68,.92)); }
+  [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .animate-float, .mafia-fog { animation: none !important; }
+  .shadow-2xl { --tw-shadow: 0 12px 24px -12px rgba(0,0,0,.55) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ---------------- Mafia module (all classes prefixed `mafia-`) ---------------- */
+.mafia-night {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(230,200,119,.10), transparent 60%),
+    radial-gradient(800px 600px at 0% 110%, rgba(127,29,29,.35), transparent 60%),
+    linear-gradient(180deg, #050a18 0%, #02040b 100%);
+}
+.mafia-day {
+  background:
+    radial-gradient(1000px 500px at 50% -20%, rgba(230,200,119,.22), transparent 60%),
+    linear-gradient(180deg, var(--navy-800), var(--navy-950));
+}
+.mafia-blood { color: #f87171; }
+.mafia-card-scene { perspective: 1200px; }
+.mafia-card { transition: transform 900ms cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+.mafia-card.is-flipped { transform: rotateY(180deg); }
+.mafia-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.mafia-back { transform: rotateY(180deg); }
+@keyframes mafia-fog { 0% { transform: translateX(-10%); opacity: .35 } 50% { opacity: .6 } 100% { transform: translateX(10%); opacity: .35 } }
+.mafia-fog { animation: mafia-fog 18s ease-in-out infinite alternate; }
+@keyframes mafia-pulse-red { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.5) } 50% { box-shadow: 0 0 0 16px rgba(220,38,38,0) } }
+.mafia-pulse-red { animation: mafia-pulse-red 2s ease-in-out infinite; }
+@keyframes mafia-reveal { 0% { transform: scale(.6); opacity: 0; filter: blur(8px) } 100% { transform: none; opacity: 1; filter: none } }
+.mafia-reveal { animation: mafia-reveal 800ms cubic-bezier(.2,.9,.25,1.1) both; }
+
+/* ---------------- Ocho / Plato-style dark slate table ---------------- */
+.ocho-table {
+  background:
+    radial-gradient(ellipse 110% 90% at 50% 38%, #3A424C 0%, #2E353E 42%, #242A32 78%, #1A1F26 100%);
+}
+.ocho-felt {
+  background:
+    radial-gradient(ellipse at 50% 45%, #3A424C 0%, #2E353E 48%, #242A32 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+.ocho-card {
+  /* Fully opaque faces — never let parent opacity leak onto artwork */
+  opacity: 1 !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+@keyframes ocho-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1.5deg); }
+  40% { transform: translateX(6px) rotate(1.5deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes ocho-pulse-turn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240,193,74,0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(240,193,74,0); }
+}
+.ocho-turn-ring { animation: ocho-pulse-turn 1.8s ease-in-out infinite; }
+@keyframes ocho-fly-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.86); }
+  to { opacity: 1; transform: none; }
+}
+.ocho-fly-in { animation: ocho-fly-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.05) both; }
+@keyframes ocho-dir-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ocho-dir-cw { animation: ocho-dir-spin 12s linear infinite; }
+.ocho-dir-ccw { animation: ocho-dir-spin 12s linear infinite reverse; }
+@keyframes ocho-win-pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+.ocho-win-pop { animation: ocho-win-pop 500ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ocho-turn-ring, .ocho-dir-cw, .ocho-dir-ccw, .ocho-fly-in, .ocho-win-pop { animation: none !important; }
+}
+/* Compact Ocho layout on short phones / landscape */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ocho-hand { padding-top: 1.5rem !important; padding-bottom: 0.25rem !important; }
+}
+
+/* =====================================================================================
+   Game-night table redesign (shared look + landing + signature in-game moments)
+   ===================================================================================== */
+.font-show { font-family: "Lilita One", "Fredoka Variable", ui-rounded, system-ui, sans-serif; font-weight: 400; letter-spacing: 0.01em; font-variant-numeric: lining-nums; }
+
+/* Film-grain over every page: one static SVG noise tile on a fixed layer (no animation, no repaint on scroll). */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Buzzer press: a solid "base" under the button that it sinks into. Same box size, so no layout shift. */
+.btn-buzzer { box-shadow: 0 5px 0 0 var(--buzz-base, #8a6a22), 0 12px 24px -10px rgba(0,0,0,.6); transform: translateY(0); }
+.btn-buzzer:hover { filter: brightness(1.05); }
+.btn-buzzer:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 0 var(--buzz-base, #8a6a22), 0 4px 10px -6px rgba(0,0,0,.6); }
+.btn-buzzer-outline { box-shadow: 0 4px 0 0 rgba(0,0,0,.45); }
+.btn-buzzer-outline:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 0 rgba(0,0,0,.45); }
+
+/* ---------- Landing: hero table ---------- */
+.kt-hero { position: relative; isolation: isolate; }
+.kt-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 70vh; }
+.kt-stage::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); z-index: -1; }
+@media (max-width: 640px) { .kt-stage { aspect-ratio: 1 / 1; max-height: 62vh; } }
+.kt-stage canvas { display: block; width: 100% !important; height: 100% !important; }
+.kt-spot { background: radial-gradient(60% 55% at 50% 45%, rgba(255,214,120,.13), transparent 70%); }
+
+/* CSS fallback table (reduced motion / low-end / no WebGL) */
+.kt-felt2d {
+  position: absolute; left: 6%; right: 6%; top: 18%; bottom: 10%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #1f6a4a 0%, #165238 55%, #0e3524 100%);
+  box-shadow: 0 0 0 14px #5a3418, 0 0 0 18px #3c220f, 0 40px 60px -20px rgba(0,0,0,.8), inset 0 10px 40px rgba(0,0,0,.45);
+  transform: perspective(900px) rotateX(48deg);
+}
+.kt-ball2d { border-radius: 9999px; display: grid; place-items: center; font-family: "Lilita One", sans-serif; color: #111;
+  background: radial-gradient(circle at 32% 28%, #fff 0%, #fff 20%, var(--c) 60%, color-mix(in srgb, var(--c) 60%, #000) 100%); box-shadow: 0 6px 10px rgba(0,0,0,.45); }
+.kt-card2d { position: absolute; border-radius: 10px; box-shadow: 0 8px 14px rgba(0,0,0,.5); }
+
+/* ---------- Game flip cards ---------- */
+.gcard-scene { perspective: 1400px; }
+.gcard { position: relative; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.2,.8,.2,1); }
+.gcard.is-flipped { transform: rotateY(180deg); }
+/* flat + explicit rotateY(0) so transformed art (e.g. NPAT “K”) doesn’t bleed through the back */
+.gcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(0deg); transform-style: flat; }
+.gcard-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+@media (hover: hover) and (pointer: fine) { .gcard-scene:hover .gcard-tilt { transform: translateY(-6px) rotate(-.6deg); } }
+.gcard-tilt { transition: transform 300ms ease; }
+
+/* Bingo – arcade bright */
+.theme-bingo { --buzz-base: #a3123f; background: radial-gradient(120% 90% at 20% 0%, #5b1a8f 0%, #2a0d4d 55%, #170631 100%); color: #fff; }
+.theme-bingo .accent { color: #ffd23f; }
+.bulbs { background-image: radial-gradient(circle, #ffe27a 0 3px, rgba(255,226,122,.0) 4px); background-size: 18px 18px; }
+.bulbs-chase { animation: bulbs-chase 1.2s steps(2) infinite; }
+@keyframes bulbs-chase { 50% { opacity: .45; } }
+.btn-bingo { background: linear-gradient(180deg, #ff5f97, #ff2d6f) !important; color: #fff !important; --buzz-base: #9c0f3d; }
+
+/* Mafia – noir */
+.theme-mafia { --buzz-base: #5c0a0a; background: radial-gradient(70% 60% at 70% 10%, rgba(255,240,210,.14), transparent 60%), linear-gradient(180deg, #121014 0%, #050406 100%); color: #efe6d2; }
+.theme-mafia .accent { color: #e33b3b; }
+.noir-blinds { background-image: repeating-linear-gradient(180deg, rgba(255,240,210,.07) 0 10px, transparent 10px 24px); transform: skewY(-12deg); }
+.btn-mafia { background: linear-gradient(180deg, #d42a2a, #9e1515) !important; color: #fff !important; --buzz-base: #4a0707; }
+
+/* NPAT – school notebook */
+.theme-npat { --buzz-base: #a06a00; color: #1d2b4f;
+  background:
+    linear-gradient(90deg, transparent 38px, rgba(229,72,77,.55) 38px 40px, transparent 40px),
+    repeating-linear-gradient(180deg, #fdf8ea 0 27px, #a9c8e8 27px 28px);
+}
+.theme-npat .accent { color: #d1373c; }
+.btn-npat { background: linear-gradient(180deg, #ffc93c, #f5a800) !important; color: #1d2b4f !important; --buzz-base: #9a6400; }
+.npat-tile { background: linear-gradient(180deg, #fff7dc, #f3e2ad); color: #1d2b4f; box-shadow: 0 4px 0 #b9975a, 0 10px 16px -6px rgba(0,0,0,.5); }
+
+/* Ocho – teal card-room felt */
+.theme-ocho { --buzz-base: #8f6a14; color: #fff; background: radial-gradient(ellipse at 50% 40%, #23403E 0%, #1B302F 45%, #0E1C1B 100%); }
+.theme-ocho .accent { color: #E8BD57; }
+.btn-ocho { background: linear-gradient(180deg, #f1cf72, #e0ad3a) !important; color: #0e1c1b !important; --buzz-base: #8a6512; }
+
+/* ---------- How-it-works board path ---------- */
+.board-tile { box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.08); }
+@keyframes pawn-hop { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-14px) } 60% { transform: translateY(-14px) } }
+.pawn-hop { animation: pawn-hop 1.6s ease-in-out infinite; }
+
+/* ---------- Signature in-game moments ---------- */
+/* Bingo: marquee bulbs around the BINGO! word */
+.marquee-ring { border-radius: 2rem; padding: .35rem 1.25rem; background-image: radial-gradient(circle, #ffe27a 0 3px, transparent 4px); background-size: 16px 16px; background-position: 0 0; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* Mafia: spotlight sweep + rubber stamp on the role name */
+@keyframes spot-sweep { 0% { transform: translateX(-60%) rotate(18deg); opacity: 0 } 30% { opacity: .55 } 100% { transform: translateX(160%) rotate(18deg); opacity: 0 } }
+.spot-sweep { animation: spot-sweep 1200ms ease-out 450ms both; }
+@keyframes role-stamp { 0% { transform: scale(2.2) rotate(-14deg); opacity: 0 } 60% { transform: scale(.94) rotate(-6deg); opacity: 1 } 100% { transform: scale(1) rotate(-6deg); } }
+.role-stamp { animation: role-stamp 520ms cubic-bezier(.2,.9,.25,1.2) 650ms both; }
+/* NPAT: the round letter slams onto the page as a tile */
+@keyframes letter-slam { 0% { transform: translateY(-40px) scale(1.6) rotate(-10deg); opacity: 0 } 55% { transform: translateY(4px) scale(.95) rotate(3deg); opacity: 1 } 100% { transform: none; } }
+.letter-slam { animation: letter-slam 560ms cubic-bezier(.2,.9,.25,1.15) both; }
+/* Ocho: winner banner card-fan */
+@keyframes fan-out { from { transform: rotate(0) translateY(10px); opacity: 0 } to { transform: rotate(var(--r)) translateY(0); opacity: 1 } }
+.fan-card { animation: fan-out 520ms cubic-bezier(.2,.9,.25,1.1) both; transform-origin: 50% 110%; }
+
+@media (max-width: 767px), (pointer: coarse) { .bulbs-chase, .pawn-hop { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .gcard { transition: none; }
+  .spot-sweep, .role-stamp, .letter-slam, .fan-card, .bulbs-chase, .pawn-hop { animation: none !important; opacity: 1; }
+}

@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.production.example
+*.pem
+*.key
+*.p12
+service-account-key.json
+ADMIN_CREDENTIALS.txt
+db.env
+
+# Build output
+dist/
+build/
+.next/
+.cache/
+*.tsbuildinfo
+
+# Data / uploads / backups
+uploads/
+backups/
+*.sqlite
+*.db
+*.sql.gz
+*.log
+logs/
+
+# Archives
+*.zip
+*.tar.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

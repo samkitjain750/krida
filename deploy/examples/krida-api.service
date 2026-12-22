@@ -1,0 +1,32 @@
+# EXAMPLE ONLY — on the CloudPanel server nginx is managed by CloudPanel. Use this only on a server without CloudPanel.
+# systemd unit for the Krida API — use this OR PM2 (ecosystem.config.cjs), not both.
+#   sudo cp krida-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now krida-api
+#   journalctl -u krida-api -f
+# Change User= to the account that owns /home/krida-backend/krida-api, and the node path if `which node` differs.
+[Unit]
+Description=Krida API (Bingo & Mafia game server)
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=krida-backend
+WorkingDirectory=/home/krida-backend/krida-api/current
+EnvironmentFile=/home/krida-backend/krida-api/shared/.env
+Environment=ENV_FILE=/home/krida-backend/db.env
+ExecStart=/usr/bin/node --enable-source-maps dist/index.js
+Restart=always
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=15
+LimitNOFILE=65536
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/home/krida-backend/krida-api/shared
+
+[Install]
+WantedBy=multi-user.target

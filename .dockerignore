@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+.env
+ADMIN_CREDENTIALS.txt
+screenshots
+*.zip
+.git

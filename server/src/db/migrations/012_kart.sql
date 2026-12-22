@@ -1,0 +1,51 @@
+-- Kart — UNO-style colour card game (original name). Additive; no other game tables changed.
+
+CREATE TABLE kart_games (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  code CHAR(8) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  pin_hash CHAR(64) NOT NULL,
+  pin_encrypted VARCHAR(255) NOT NULL,
+  status ENUM('LOBBY','IN_PROGRESS','ENDED') NOT NULL DEFAULT 'LOBBY',
+  joining_open TINYINT(1) NOT NULL DEFAULT 1,
+  max_players TINYINT UNSIGNED NOT NULL DEFAULT 8,
+  direction TINYINT NOT NULL DEFAULT 1,
+  current_seat SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  top_card JSON NULL,
+  current_color ENUM('R','Y','G','B') NULL,
+  draw_pile JSON NOT NULL,
+  discard_pile JSON NOT NULL,
+  winner_player_id INT UNSIGNED NULL,
+  last_action VARCHAR(255) NULL,
+  created_by INT UNSIGNED NOT NULL,
+  started_at DATETIME(3) NULL,
+  completed_at DATETIME(3) NULL,
+  archived_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_kart_games_code (code),
+  KEY ix_kart_games_pin (pin_hash, status),
+  KEY ix_kart_games_admin (created_by),
+  CONSTRAINT fk_kart_games_admin FOREIGN KEY (created_by) REFERENCES admins(id),
+  CONSTRAINT ck_kart_games_players CHECK (max_players BETWEEN 2 AND 8)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE kart_players (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  game_id INT UNSIGNED NOT NULL,
+  display_name VARCHAR(40) NOT NULL,
+  name_key VARCHAR(40) NOT NULL,
+  session_token_hash CHAR(64) NOT NULL,
+  recovery_code_hash CHAR(64) NOT NULL,
+  seat SMALLINT UNSIGNED NULL,
+  hand JSON NOT NULL,
+  called_last TINYINT(1) NOT NULL DEFAULT 0,
+  joined_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_kart_players_name (game_id, name_key),
+  UNIQUE KEY uq_kart_players_session (session_token_hash),
+  UNIQUE KEY uq_kart_players_seat (game_id, seat),
+  KEY ix_kart_players_game (game_id),
+  CONSTRAINT fk_kart_players_game FOREIGN KEY (game_id) REFERENCES kart_games(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
